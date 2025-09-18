@@ -1,13 +1,17 @@
 import QtQuick
 import QtQuick.Controls
+
 import SddmComponents
+
 import "SimpleControls" as Simple
 
 Rectangle {
+    id: root
 
     readonly property color backgroundColor: Qt.rgba(0, 0, 0, 0.4)
     readonly property color hoverBackgroundColor: Qt.rgba(0, 0, 0, 0.6)
-    
+
+    color: "black"
     width: 640
     height: 480
     
@@ -29,13 +33,31 @@ Rectangle {
         }
     }
     
-    Background {
+    Image {
+        id: background
+    
         anchors.fill: parent
-        source: config.background
+        asynchronous: true
         fillMode: Image.PreserveAspectCrop
-        onStatusChanged: {
+        opacity: 0
+        source: config.background
+    
+        onStatusChanged: (status) => {
             if (status == Image.Error && source != config.defaultBackground) {
-                source = config.defaultBackground
+               source = config.defaultBackground
+            }
+        }
+    
+        states: State {
+            name: "loaded"; when: background.status == Image.Ready
+            PropertyChanges { target: background; opacity: 1 }
+        }
+    
+        transitions: Transition {
+            NumberAnimation {
+                properties: "opacity"
+                easing.type: Easing.InOutQuad
+                duration: 200
             }
         }
     }
