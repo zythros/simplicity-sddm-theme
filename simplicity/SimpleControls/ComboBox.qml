@@ -61,9 +61,13 @@ ComboBox {
         implicitWidth: 120
         implicitHeight: 30
         border.color: Qt.rgba(1, 1, 1, 0.4)
-        border.width: 1
+        border.width: 2
         color: control.pressed ? Qt.rgba(0, 0, 0, 0.6) : Qt.rgba(0, 0, 0, 0.4)
-        radius: 3
+        radius: 5
+
+        Behavior on color {
+            PropertyAnimation { duration: 150 }
+        }
     }
 
     popup: Popup {
