@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
+import QtQuick.Layouts
 
 import SddmComponents
 
@@ -8,8 +10,8 @@ import "SimpleControls" as Simple
 Rectangle {
     id: root
 
-    readonly property color backgroundColor: Qt.rgba(0, 0, 0, 0.4)
-    readonly property color hoverBackgroundColor: Qt.rgba(0, 0, 0, 0.6)
+    readonly property color backgroundColor: Qt.rgba(0, 0, 0, 0.5)
+    readonly property color hoverBackgroundColor: Qt.rgba(0, 0, 0, 0.7)
 
     color: "black"
     width: 640
@@ -50,7 +52,7 @@ Rectangle {
     
         states: State {
             name: "loaded"; when: background.status == Image.Ready
-            PropertyChanges { target: background; opacity: 1 }
+            PropertyChanges { background.opacity: 1 }
         }
     
         transitions: Transition {
@@ -62,86 +64,141 @@ Rectangle {
         }
     }
 
-    Column {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 10
-
-        Simple.ComboBox {
-            id: user_entry
-            model: userModel
-            currentIndex: userModel.lastIndex
-            textRole: "realName"
-            width: 250
-            KeyNavigation.backtab: session
-            KeyNavigation.tab: pw_entry
-        }
-
-        TextField {
-            id: pw_entry
-            color: "white"
-            echoMode: TextInput.Password
-            focus: true
-            placeholderText: textConstants.promptPassword
-            width: 250
-            background: Rectangle {
-                implicitWidth: 100
-                implicitHeight: 30
-                color: pw_entry.activeFocus ? hoverBackgroundColor : backgroundColor
-                border.color: Qt.rgba(1, 1, 1, 0.4)
-                radius: 3
-            }
-            onAccepted: sddm.login(user_entry.getValue(), pw_entry.text, session.currentIndex)
-            KeyNavigation.backtab: user_entry
-            KeyNavigation.tab: loginButton
-        }
-
-        Simple.Button {
-            id: loginButton
-            text: textConstants.login
-            width: 250
-            onClicked: sddm.login(user_entry.getValue(), pw_entry.text, session.currentIndex)
-            KeyNavigation.backtab: pw_entry
-            KeyNavigation.tab: suspend
-        }
-        
+    Item {
+        id: maskItem
+        anchors.fill: background
+        layer.enabled: true
+        layer.smooth: true
+        visible: false
+    
         Rectangle {
-            id: errorMsgContainer
-            width: 250
-            height: loginButton.height
-            color: "#F44336"
-            clip: true
-            visible: false
-            radius: 3
-            
-            Label {
-                anchors.centerIn: parent
-                text: textConstants.loginFailed
-                width: 240
-                color: "white"
-                font.bold: true
-                elide: Qt.locale().textDirection == Qt.RightToLeft ? Text.ElideLeft : Text.ElideRight
-                horizontalAlignment: Qt.AlignHCenter
-            }
+            x: container.x
+            y: container.y
+            width: container.width
+            height: container.height
+            radius: container.radius
         }
-
+    }
+    
+    MultiEffect {
+        anchors.fill: parent
+        source: background
+        autoPaddingEnabled: false
+        maskEnabled: true
+        maskSource: maskItem
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 1.0
+        blurEnabled: true
+        blurMax: 80
+        blur: 1.0
+        saturation: -0.1
+        brightness: 0.1
     }
 
-    Row {
+    Rectangle {
+        id: container
+
+        anchors.centerIn: parent
+        color: Qt.rgba(0, 0, 0, 0.6)
+        radius: 10
+
+        height: 300
+        width: 300
+
+        opacity: 1
+
+        ColumnLayout {
+            id: loginColumnLayout
+
+            anchors.fill: parent
+            anchors.margins: 20
+            spacing: 5
+
+            Text {
+                id: timelb
+                color: Qt.rgba(229, 229, 229, 0.8)
+                font.pointSize: 22
+                font.bold: true
+                text: Qt.formatTime(new Date(), "HH:mm")
+            }
+
+            Simple.ComboBox {
+                id: user_entry
+                model: userModel
+                currentIndex: userModel.lastIndex
+                textRole: "realName"
+                KeyNavigation.backtab: session
+                KeyNavigation.tab: pw_entry
+                Layout.fillWidth: true
+            }
+
+            Simple.TextField {
+                id: pw_entry
+                echoMode: TextInput.Password
+                focus: true
+                placeholderText: textConstants.promptPassword
+                onAccepted: sddm.login(user_entry.getValue(), pw_entry.text, session.currentIndex)
+                KeyNavigation.backtab: user_entry
+                KeyNavigation.tab: session
+                Layout.fillWidth: true
+            }
+
+            Simple.ComboBox {
+                id: session
+                currentIndex: sessionModel.lastIndex
+                model: sessionModel
+                textRole: "name"
+                visible: sessionModel.count > 1
+                Layout.fillWidth: true
+                KeyNavigation.backtab: pw_entry
+                KeyNavigation.tab: suspend
+            }
+
+            Rectangle {
+                id: errorMsgContainer
+                color: "#F44336"
+                clip: true
+                visible: false
+                radius: 5
+                Layout.fillWidth: true
+   
+                Label {
+                    anchors.centerIn: parent
+                    text: textConstants.loginFailed
+                    color: "white"
+                    font.bold: true
+                    elide: Qt.locale().textDirection == Qt.RightToLeft ? Text.ElideLeft : Text.ElideRight
+                    horizontalAlignment: Qt.AlignHCenter
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        id: powerContainer
         anchors {
             bottom: parent.bottom
-            bottomMargin: 10
+            bottomMargin: 20
             horizontalCenter: parent.horizontalCenter
         }
+        color: Qt.rgba(0, 0, 0, 0.6)
+        height: powerRowLayout.height + 20
+        width: powerRowLayout.width + 20
+        radius: 5
+        visible: restart.visible || shutdown.visible || suspend.visible || hibernate.visible
+    }
 
-        spacing: 5
+    RowLayout {
+        id: powerRowLayout
+        anchors.centerIn: powerContainer
+        spacing: 10
         
         Simple.Button {
             id: suspend
             text: textConstants.suspend
             onClicked: sddm.suspend()
             visible: sddm.canSuspend
-            KeyNavigation.backtab: loginButton
+            KeyNavigation.backtab: session
             KeyNavigation.tab: hibernate
         }
 
@@ -167,47 +224,7 @@ Rectangle {
             text: textConstants.shutdown
             onClicked: sddm.powerOff()
             visible: sddm.canPowerOff
-            KeyNavigation.backtab: restart; KeyNavigation.tab: session
-        }
-    }
-
-    Simple.ComboBox {
-        id: session
-        anchors {
-            left: parent.left
-            leftMargin: 10
-            top: parent.top
-            topMargin: 10
-        }
-        currentIndex: sessionModel.lastIndex
-        model: sessionModel
-        textRole: "name"
-        width: 200
-        visible: sessionModel.rowCount() > 1
-        KeyNavigation.backtab: shutdown
-        KeyNavigation.tab: user_entry
-    }
-
-    Rectangle {
-        id: timeContainer
-        anchors {
-            top: parent.top
-            right: parent.right
-            topMargin: 10
-            rightMargin: 10
-        }
-        border.color: Qt.rgba(1, 1, 1, 0.4)
-        radius: 3
-        color: backgroundColor
-        width: timelb.width + 10
-        height: session.height
-
-        Label {
-            id: timelb
-            anchors.centerIn: parent
-            text: Qt.formatDateTime(new Date(), "HH:mm")
-            color: "white"
-            horizontalAlignment: Text.AlignHCenter
+            KeyNavigation.backtab: restart; KeyNavigation.tab: user_entry
         }
     }
 
@@ -217,7 +234,7 @@ Rectangle {
         repeat: true
         running: true
         onTriggered: {
-            timelb.text = Qt.formatDateTime(new Date(), "HH:mm")
+            timelb.text = Qt.formatTime(new Date(), "HH:mm")
         }
     }
 }
