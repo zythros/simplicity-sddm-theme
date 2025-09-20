@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 
 ComboBox {
     id: control
@@ -17,7 +17,7 @@ ComboBox {
         }
         background: Rectangle {
             visible: itemDelegate.down || itemDelegate.highlighted || itemDelegate.visualFocus
-            color: Qt.rgba(0, 0, 0, 0.6)
+            color: Qt.rgba(0, 0, 0, 0.7)
         }
         highlighted: control.highlightedIndex === index
     }
@@ -52,7 +52,7 @@ ComboBox {
 
         text: control.displayText ? control.displayText : getValue()
         font: control.font
-        color: "white"
+        color: "#efefef"
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
@@ -60,9 +60,7 @@ ComboBox {
     background: Rectangle {
         implicitWidth: 120
         implicitHeight: 30
-        border.color: Qt.rgba(1, 1, 1, 0.4)
-        border.width: 2
-        color: control.pressed ? Qt.rgba(0, 0, 0, 0.6) : Qt.rgba(0, 0, 0, 0.4)
+        color: control.pressed ? Qt.rgba(0, 0, 0, 0.7) : Qt.rgba(0, 0, 0, 0.5)
         radius: 5
 
         Behavior on color {
@@ -85,8 +83,7 @@ ComboBox {
         }
 
         background: Rectangle {
-            border.color: Qt.rgba(1, 1, 1, 0.4)
-            color: Qt.rgba(0, 0, 0, 0.4)
+            color: Qt.rgba(0, 0, 0, 0.9)
         }
     }
 

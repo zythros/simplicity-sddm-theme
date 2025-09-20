@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 
 Button {
     id: control
@@ -7,7 +7,7 @@ Button {
     contentItem: Text {
         text: control.text
         font: control.font
-        color: "white"
+        color: "#efefef"
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -16,9 +16,7 @@ Button {
     background: Rectangle {
         implicitWidth: 100
         implicitHeight: 30
-        color: control.down ? Qt.rgba(0, 0, 0, 0.6) : Qt.rgba(0, 0, 0, 0.4)
-        border.color: Qt.rgba(1, 1, 1, 0.4)
-        border.width: 2
+        color: control.down ? Qt.rgba(0, 0, 0, 0.7) : Qt.rgba(0, 0, 0, 0.5)
         radius: 5
 
         Behavior on color {
