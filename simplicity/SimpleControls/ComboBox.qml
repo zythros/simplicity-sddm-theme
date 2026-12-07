@@ -1,25 +1,32 @@
 import QtQuick
 import QtQuick.Controls.Basic
 
+// Terminal-style dropdown (user and session pickers).
 ComboBox {
     id: control
+
+    readonly property color accent: config.matrixColor || "#00ff41"
+    readonly property color accentDim: Qt.darker(accent, 2.2)
+
+    font.family: config.fontFamily || "monospace"
 
     delegate: ItemDelegate {
         id: itemDelegate
         text: model.realName ? model.realName : model.name
         width: control.width
+        font: control.font
+        highlighted: control.highlightedIndex === index
+
         contentItem: Text {
             text: itemDelegate.text
-            color: "white"
+            color: itemDelegate.highlighted ? "black" : control.accent
             font: itemDelegate.font
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
         }
         background: Rectangle {
-            visible: itemDelegate.down || itemDelegate.highlighted || itemDelegate.visualFocus
-            color: Qt.rgba(0, 0, 0, 0.7)
+            color: itemDelegate.highlighted ? control.accent : "black"
         }
-        highlighted: control.highlightedIndex === index
     }
 
     indicator: Canvas {
@@ -41,37 +48,38 @@ ComboBox {
             context.lineTo(width, 0);
             context.lineTo(width / 2, height);
             context.closePath();
-            context.fillStyle = "#efefef";
+            context.fillStyle = "" + control.accent;
             context.fill();
         }
     }
 
     contentItem: Text {
-        leftPadding: 5
+        leftPadding: 8
         rightPadding: control.indicator.width + control.spacing
 
         text: control.displayText ? control.displayText : getValue()
         font: control.font
-        color: "#efefef"
+        color: control.accent
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
 
     background: Rectangle {
         implicitWidth: 120
-        implicitHeight: 30
-        color: control.pressed ? Qt.rgba(0, 0, 0, 0.7) : Qt.rgba(0, 0, 0, 0.5)
-        radius: 5
+        implicitHeight: 32
+        color: "black"
+        border.width: 1
+        border.color: (control.activeFocus || control.pressed) ? control.accent : control.accentDim
 
-        Behavior on color {
-            PropertyAnimation { duration: 150 }
+        Behavior on border.color {
+            ColorAnimation { duration: 120 }
         }
     }
 
     popup: Popup {
         y: control.height - 1
         width: control.width
-        implicitHeight: contentItem.implicitHeight
+        implicitHeight: contentItem.implicitHeight + 2
         padding: 1
 
         contentItem: ListView {
@@ -83,7 +91,9 @@ ComboBox {
         }
 
         background: Rectangle {
-            color: Qt.rgba(0, 0, 0, 0.9)
+            color: "black"
+            border.color: control.accent
+            border.width: 1
         }
     }
 
